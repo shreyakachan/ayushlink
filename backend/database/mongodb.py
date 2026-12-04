@@ -80,7 +80,7 @@ async def init_db_indexes():
 async def connect_to_mongo():
     """Initialize MongoDB async client, select database, and verify indexes."""
     try:
-        logger.info(f"Connecting to MongoDB at {settings.MONGODB_URL}...")
+        logger.info("Connecting to MongoDB...")
         db_instance.client = AsyncIOMotorClient(
             settings.MONGODB_URL,
             serverSelectionTimeoutMS=5000,
@@ -90,7 +90,7 @@ async def connect_to_mongo():
         # Verify and apply unique indexes (strictly zero automatic data seeding)
         await init_db_indexes()
     except Exception as e:
-        logger.error(f"Failed to connect to MongoDB: {e}")
+        logger.error(f"Failed to connect to MongoDB: {type(e).__name__}")
         raise e
 
 
@@ -130,11 +130,10 @@ async def ping_database() -> Dict[str, Any]:
         return {
             "status": "connected",
             "database": settings.MONGODB_DB_NAME,
-            "url": settings.MONGODB_URL,
-        }
+            }
     except Exception as e:
         return {
             "status": "error",
             "database": settings.MONGODB_DB_NAME,
-            "error": str(e),
-        }
+            "error": "Database connection failed",
+            }

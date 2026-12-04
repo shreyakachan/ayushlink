@@ -3,9 +3,11 @@ from typing import List, Union
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from dotenv import load_dotenv
+from pathlib import Path
 
 # Load .env file explicitly
-load_dotenv()
+ENV_FILE = Path(__file__).resolve().parent / ".env"
+load_dotenv(dotenv_path=ENV_FILE, override=False)
 
 
 class Settings(BaseSettings):
@@ -24,11 +26,11 @@ class Settings(BaseSettings):
     ]
 
     # MongoDB settings
-    MONGODB_URL: str = "mongodb://localhost:27017"
+    MONGODB_URL: str
     MONGODB_DB_NAME: str = "ayushlink_db"
 
     # JWT Authentication settings
-    JWT_SECRET_KEY: str = "ayushlink-jwt-secret-key-2026-secure-production-ready"
+    JWT_SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
 
@@ -48,7 +50,7 @@ class Settings(BaseSettings):
         return ["*"]
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=ENV_FILE,
         env_file_encoding="utf-8",
         case_sensitive=True,
         extra="allow",
